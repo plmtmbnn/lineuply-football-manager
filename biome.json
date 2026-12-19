@@ -1,11 +1,16 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
-  "organizeImports": {
-    "enabled": true
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   },
   "linter": {
+    "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "correctness": {
         "noUnusedVariables": "error"
       }
@@ -14,11 +19,22 @@
   "formatter": {
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineEndings": "lf",
+    "lineEnding": "lf",
     "lineWidth": 80,
     "attributePosition": "auto"
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "files": {
-    "include": ["**/*.{js,jsx,ts,tsx,json,css,md}"]
+    "includes": [
+      "src/**",
+      "index.html",
+      "vite.config.ts",
+      "package.json",
+      "tsconfig.json"
+    ]
   }
 }

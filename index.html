@@ -1,13 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>lineuply-football-manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A0B08" />
+    <title>LINEUPLY — Football Manager Mobile 2027 Tactical Assistant</title>
+    <meta
+      name="description"
+      content="Offline-first Football Manager Mobile 2027 (FMM 2027) in-game tactical assistant. Get formation fit, 11-player role synergy, fallback roles, and all 13 team instructions adapted to your key players, opponent scout, and weather."
+    />
+    <meta
+      name="keywords"
+      content="Football Manager Mobile 2027, FMM 2027, FMM tactics, Football Manager tactical assistant, FMM formations, FMM player roles, LINEUPLY"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="LINEUPLY" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LINEUPLY" />
+    <meta property="og:title" content="LINEUPLY — Football Manager Mobile 2027 Tactical Assistant" />
+    <meta
+      property="og:description"
+      content="Build the right FMM 2027 formation, 11-player roles, and 13 team instructions around your key players, opponent scout, and weather — 100% offline."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="LINEUPLY — Football Manager Mobile 2027 Tactical Assistant" />
+    <meta
+      name="twitter:description"
+      content="Offline-first FMM 2027 tactical assistant for formation fit, player roles, and 13 team instructions."
+    />
+
+    <link rel="icon" type="image/x-icon" href="/lineuply.ico" />
+    <link rel="apple-touch-icon" href="/lineuply.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "LINEUPLY",
+        "description": "Offline-first Football Manager Mobile 2027 tactical assistant for formation fit, player roles, and team instructions.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en", "id"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+  <body class="bg-[#0A0B08] text-[#F4F5F0] antialiased selection:bg-[#B8FF00] selection:text-[#0A0B08]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
