@@ -2,6 +2,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --bg-base: #0a0b08;
   --surface: #141610;
   --surface-elevated: #1c1f16;
@@ -26,6 +27,80 @@
     font-family: var(--font-sans);
     min-height: 100dvh;
     overflow-x: clip;
+  }
+
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca396' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+    padding-right: 2.25rem;
+    line-height: 1.25;
+  }
+
+  select::picker-icon {
+    display: none;
+  }
+
+  select option {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+  }
+
+  select option:hover,
+  select option:focus {
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+  }
+
+  select option:checked {
+    background-color: var(--surface-elevated);
+    color: var(--lime-accent);
+  }
+
+  @supports (appearance: base-select) {
+    select,
+    select::picker(select) {
+      appearance: base-select;
+    }
+
+    select {
+      align-items: center;
+    }
+
+    select::picker(select) {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.25rem;
+      margin-top: 0.25rem;
+    }
+
+    select option {
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+    }
+  }
+
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
   }
 
   :focus-visible {

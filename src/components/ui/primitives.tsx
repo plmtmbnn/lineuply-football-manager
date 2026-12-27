@@ -7,7 +7,7 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-2xl border border-[#262A1E] bg-[#141610] p-4 ${className}`}
+      className={`min-w-0 rounded-2xl border border-[#262A1E] bg-[#141610] p-4 ${className}`}
       {...props}
     >
       {children}
@@ -23,7 +23,7 @@ export function SectionTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-2">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-sm font-semibold tracking-wide text-[#F4F5F0] uppercase">
         {children}
       </h2>
@@ -40,7 +40,7 @@ export function PrimaryButton({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#B8FF00] px-5 py-2.5 text-sm font-bold text-[#0A0B08] transition-colors hover:bg-[#c8ff33] disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B8FF00] px-5 py-2 text-sm font-bold text-[#0A0B08] transition-colors hover:bg-[#c8ff33] active:bg-[#a6e600] disabled:opacity-45 ${className}`}
       {...props}
     >
       {children}
@@ -56,7 +56,7 @@ export function SecondaryButton({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-full border border-[#2B3022] bg-[#1C1F16] px-4 py-2 text-sm font-medium text-[#F4F5F0] transition-colors hover:border-[#B8FF00]/50 hover:text-[#B8FF00] disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#2B3022] bg-[#1C1F16] px-4 py-2 text-sm font-medium text-[#F4F5F0] transition-colors hover:border-[#B8FF00]/50 hover:text-[#B8FF00] active:bg-[#25291d] disabled:opacity-45 ${className}`}
       {...props}
     >
       {children}

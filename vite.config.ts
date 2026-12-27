@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["lineuply.ico", "favicon.svg", "icons.svg"],
       manifest: {
-        name: "LINEUPLY — Build Your Best XI",
+        name: "LINEUPLY: Build Your Best XI",
         short_name: "LINEUPLY",
         description: "Offline-first Football Manager tactical companion.",
         theme_color: "#0A0B08",

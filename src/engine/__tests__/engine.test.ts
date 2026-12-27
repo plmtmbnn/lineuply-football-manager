@@ -337,4 +337,233 @@ describe("FMM 2027 Tactical Assistant Engine", () => {
     });
     expect(exposed.warningKeys).toContain("exposedWingBacks");
   });
+
+  it("applies all 6 TacticalStyle baselines cleanly when match context is off", () => {
+    const highPress = recommendFmmTactics({
+      selectedFormationId: "4-3-3-dm-wide",
+      tacticalStyle: "high-press",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      useMatchContext: false,
+    });
+    expect(highPress.instructions.mentality).toBe("Attacking");
+    expect(highPress.instructions.defensiveLine).toBe("High");
+    expect(highPress.instructions.closingDown).toBe("All Over");
+    expect(highPress.instructions.tackling).toBe("Committed");
+    expect(highPress.reasonKeys).toContain("styleHighPress");
+
+    const possession = recommendFmmTactics({
+      selectedFormationId: "4-3-3-dm-wide",
+      tacticalStyle: "possession",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      useMatchContext: false,
+    });
+    expect(possession.instructions.passingStyle).toBe("Short");
+    expect(possession.instructions.tempo).toBe("Slow");
+    expect(possession.instructions.creativeFreedom).toBe("Expressive");
+
+    const waiting = recommendFmmTactics({
+      selectedFormationId: "4-4-2",
+      tacticalStyle: "waiting-counter",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      useMatchContext: false,
+    });
+    expect(waiting.instructions.mentality).toBe("Counter");
+    expect(waiting.instructions.defensiveLine).toBe("Balanced");
+    expect(waiting.instructions.passingStyle).toBe("Direct");
+
+    const fullDef = recommendFmmTactics({
+      selectedFormationId: "5-3-2-wb",
+      tacticalStyle: "full-defensive",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      useMatchContext: false,
+    });
+    expect(fullDef.instructions.mentality).toBe("Defensive");
+    expect(fullDef.instructions.defensiveLine).toBe("Deep");
+    expect(fullDef.instructions.closingDown).toBe("Own Area");
+    expect(fullDef.instructions.tackling).toBe("Cautious");
+
+    const direct = recommendFmmTactics({
+      selectedFormationId: "4-4-2",
+      tacticalStyle: "direct-physical",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      useMatchContext: false,
+    });
+    expect(direct.instructions.passingStyle).toBe("Long");
+    expect(direct.instructions.finalThird).toContain("Early Crosses");
+  });
+
+  it("nudges explicit TacticalStyle by <= 1 step instead of overwriting identity", () => {
+    const rec = recommendFmmTactics({
+      selectedFormationId: "4-3-3-dm-wide",
+      tacticalStyle: "high-press",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "stronger" },
+      weather: "wet",
+      useMatchContext: true,
+    });
+    // Attacking nudges 1 step down to Control (not wiped to Counter/Deep)
+    expect(rec.instructions.mentality).toBe("Control");
+    expect(rec.instructions.defensiveLine).toBe("Balanced");
+    expect(rec.instructions.closingDown).toBe("All Over");
+    expect(rec.instructions.tackling).toBe("Normal");
+  });
+
+  it("applies manual instructionOverrides and emits live clash warnings", () => {
+    const rec = recommendFmmTactics({
+      selectedFormationId: "4-2-4-wide",
+      tacticalStyle: "full-defensive",
+      keyPlayers: [],
+      scout: { style: "counter-attack", strength: "equal" },
+      weather: "muddy",
+      useMatchContext: true,
+      instructionOverrides: {
+        mentality: "Overload",
+        defensiveLine: "High",
+        closingDown: "All Over",
+        passingStyle: "Short",
+      },
+      slotRoleOverrides: {
+        mcl: "central-midfielder",
+        mcr: "advanced-playmaker",
+        amc: "advanced-playmaker",
+      },
+    });
+    expect(rec.overriddenInstructionKeys).toContain("mentality");
+    expect(rec.overriddenInstructionKeys).toContain("defensiveLine");
+    expect(rec.overriddenInstructionKeys).toContain("passingStyle");
+    expect(rec.warningKeys).toContain("highLineCounterRisk");
+    expect(rec.warningKeys).toContain("noMidfieldShield");
+    expect(rec.warningKeys).toContain("shortPassHeavyPitch");
+    expect(rec.reasonKeys).not.toContain("muddyWeather");
+    expect(rec.reasonKeys).not.toContain("counterAttackGuard");
+
+    const lowBlockPress = recommendFmmTactics({
+      selectedFormationId: "5-3-2-wb",
+      tacticalStyle: "full-defensive",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      instructionOverrides: {
+        closingDown: "All Over",
+      },
+    });
+    expect(lowBlockPress.warningKeys).toContain("lowBlockAllOverPress");
+  });
+
+  it("scopes traits by position group so a DC does not pollute tempo or GK distribution", () => {
+    const rec = recommendFmmTactics({
+      selectedFormationId: "4-3-3-dm-wide",
+      tacticalStyle: "auto",
+      keyPlayers: [
+        { id: "cb1", name: "", position: "DC", traits: ["aerial", "fast"] },
+      ],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      useMatchContext: false,
+    });
+    expect(rec.instructions.tempo).toBe("Normal");
+    expect(rec.instructions.gkDistribution).toBe("Short");
+    expect(rec.reasonKeys).not.toContain("fastFrontline");
+    expect(rec.reasonKeys).not.toContain("aerialThreat");
+  });
+
+  it("infers roles for WBL/WBR/ML/MR and scores opposite flanks as adjacent (78)", () => {
+    const rec = recommendFmmTactics({
+      selectedFormationId: "3-4-3",
+      keyPlayers: [
+        { id: "wb1", name: "", position: "WBR", traits: ["creative"] },
+      ],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+    });
+    const wbr = rec.assignments.find((a) => a.slot.slotId === "wbr");
+    expect(wbr?.recommendedRole).toBe("inverted-wing-back");
+
+    const mlRec = recommendFmmTactics({
+      selectedFormationId: "4-4-2",
+      keyPlayers: [
+        { id: "ml1", name: "", position: "ML", traits: ["creative"] },
+      ],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+    });
+    expect(
+      mlRec.assignments.find((a) => a.slot.slotId === "ml")?.recommendedRole,
+    ).toBe("inverted-winger");
+
+    const oppositeFlankRec = recommendFmmTactics({
+      selectedFormationId: "4-3-3-dm-wide",
+      keyPlayers: [
+        { id: "w1", name: "", position: "AMR", traits: ["fast"] },
+        { id: "w2", name: "", position: "AMR", traits: ["fast"] },
+      ],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+    });
+    expect(oppositeFlankRec.selectedFitScore).toBe(89);
+  });
+
+  it("rebalances unassigned slots around user overrides and avoids self-inflicted GK warning", () => {
+    const rec = recommendFmmTactics({
+      selectedFormationId: "4-3-3-dm-wide",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      slotRoleOverrides: {
+        st: "target-forward",
+      },
+    });
+    expect(
+      rec.assignments.find((a) => a.slot.slotId === "aml")?.recommendedRole,
+    ).toBe("winger");
+    expect(
+      rec.assignments.find((a) => a.slot.slotId === "amr")?.recommendedRole,
+    ).toBe("winger");
+
+    const highLineChasing = recommendFmmTactics({
+      selectedFormationId: "4-4-2",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      useMatchContext: true,
+      matchState: "chasing",
+    });
+    expect(
+      highLineChasing.assignments.find((a) => a.slot.slotId === "gk")
+        ?.recommendedRole,
+    ).toBe("sweeper-keeper");
+    expect(highLineChasing.warningKeys).not.toContain("highLineTraditionalGk");
+  });
+
+  it("computes dutyBalance, synergyPairs, and detects overcrowdedPlaymakers", () => {
+    const rec = recommendFmmTactics({
+      selectedFormationId: "4-3-3-dm-wide",
+      keyPlayers: [],
+      scout: { style: "balanced", strength: "equal" },
+      weather: "dry",
+      slotRoleOverrides: {
+        dm: "deep-lying-playmaker",
+        mcl: "advanced-playmaker",
+        mcr: "advanced-playmaker",
+      },
+    });
+    const total =
+      rec.dutyBalance.defensive +
+      rec.dutyBalance.support +
+      rec.dutyBalance.attacking +
+      rec.dutyBalance.playmaker;
+    expect(total).toBe(11);
+    expect(rec.synergyPairs.length).toBeGreaterThan(0);
+    expect(rec.warningKeys).toContain("overcrowdedPlaymakers");
+  });
 });

@@ -1,8 +1,10 @@
 import type {
   GameType,
+  InstructionOverrides,
   KeyPlayer,
   MatchState,
   OpponentScout,
+  TacticalStyle,
   WeatherCondition,
 } from "../engine/fmm-tactics";
 
@@ -14,10 +16,12 @@ export interface TacticalSetup {
   isDemo?: boolean;
   gameType: GameType;
   selectedFormationId: string;
+  tacticalStyle: TacticalStyle;
   keyPlayers: KeyPlayer[];
   useMatchContext: boolean;
   matchState: MatchState;
   slotRoleOverrides: Record<string, string>;
+  instructionOverrides: InstructionOverrides;
   scout: OpponentScout;
   weather: WeatherCondition;
   createdAt: number;

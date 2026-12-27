@@ -1,8 +1,10 @@
+import type { RoleStyle } from "../engine/fmm-roles";
 import type {
   MatchState,
   OpponentStrength,
   OpponentStyle,
   PlayerTrait,
+  TacticalStyle,
   TacticReasonKey,
   TacticWarningKey,
   WeatherCondition,
@@ -15,14 +17,22 @@ export interface RoleGuideEntry {
   avoidWhen: string;
 }
 
+export interface TacticalStyleEntry {
+  name: string;
+  dna: string;
+}
+
 export interface TranslationDictionary {
   app: {
     brand: string;
     tagline: string;
     demoBadge: string;
-    comingSoon: string;
     fmm2027: string;
-    fm2027: string;
+    scopeNote: string;
+    switchSetup: string;
+    duplicateSetup: string;
+    dismiss: string;
+    loading: string;
   };
   nav: {
     assistant: string;
@@ -30,11 +40,19 @@ export interface TranslationDictionary {
     summary: string;
     settings: string;
   };
+  navShort: {
+    assistant: string;
+    roles: string;
+    summary: string;
+    settings: string;
+  };
   assistant: {
     title: string;
-    gameSelect: string;
+    styleTitle: string;
+    styleHint: string;
     formationTitle: string;
     fitScore: string;
+    noFitYet: string;
     noKeyPlayersFit: string;
     topMatchesLabel: string;
     keptPick: string;
@@ -44,6 +62,7 @@ export interface TranslationDictionary {
     keyPlayersHint: string;
     addKeyPlayer: string;
     editKeyPlayer: string;
+    removeKeyPlayer: string;
     positionLabel: string;
     preferredRoleLabel: string;
     autoRole: string;
@@ -58,11 +77,23 @@ export interface TranslationDictionary {
     opponentStrength: string;
     weatherLabel: string;
     pitchTitle: string;
+    dutyBalanceLabel: string;
+    synergyCountLabel: string;
+    rolePickerLabel: string;
+    recommendedTag: string;
+    fallbackTag: string;
+    synergyTag: string;
+    customTag: string;
     fallbackRoleLabel: string;
-    useFallbackBtn: string;
     resetRoleBtn: string;
+    closeInspector: string;
+    closeEditor: string;
     warningsTitle: string;
     instructionsTitle: string;
+    instructionsHint: string;
+    resetOverrides: string;
+    overriddenTag: string;
+    finalThirdHint: string;
     shapeGroup: string;
     defenceGroup: string;
     attackGroup: string;
@@ -72,6 +103,8 @@ export interface TranslationDictionary {
     emptyDesc: string;
     loadDemo: string;
   };
+  tacticalStyles: Record<TacticalStyle, TacticalStyleEntry>;
+  roleStyles: Record<RoleStyle, string>;
   instructions: {
     mentality: string;
     width: string;
@@ -98,25 +131,34 @@ export interface TranslationDictionary {
   rolesPage: {
     title: string;
     subtitle: string;
+    searchPlaceholder: string;
+    searchLabel: string;
     filterAll: string;
     whenToUse: string;
     avoidWhen: string;
+    pairsWith: string;
   };
   roleGuides: Record<string, RoleGuideEntry>;
   summaryPage: {
     title: string;
     copyButton: string;
     copied: string;
-    formationHeader: string;
+    copyError: string;
     rolesHeader: string;
     instructionsHeader: string;
-    contextHeader: string;
+    styleLabel: string;
+    contextOffLabel: string;
+    warningsHeader: string;
   };
   settings: {
     title: string;
     languageLabel: string;
     savedSetups: string;
     createSetup: string;
+    renameSetup: string;
+    saveName: string;
+    duplicateSetup: string;
+    deleteSetup: string;
     setupNamePlaceholder: string;
     exportJson: string;
     importJson: string;
@@ -125,6 +167,7 @@ export interface TranslationDictionary {
     restoreDemo: string;
     resetAll: string;
     resetConfirm: string;
+    dataTitle: string;
     aboutTitle: string;
     aboutDesc: string;
   };
@@ -135,9 +178,12 @@ const en: TranslationDictionary = {
     brand: "LINEUPLY",
     tagline: "In-Game Tactical Assistant",
     demoBadge: "DEMO",
-    comingSoon: "Coming Soon",
     fmm2027: "Football Manager Mobile 2027",
-    fm2027: "Football Manager 2027",
+    scopeNote: "FMM 2027 · 13 Formations · 25 Roles",
+    switchSetup: "Active setup",
+    duplicateSetup: "Clone setup",
+    dismiss: "Dismiss",
+    loading: "Loading LINEUPLY...",
   },
   nav: {
     assistant: "Assistant",
@@ -145,21 +191,32 @@ const en: TranslationDictionary = {
     summary: "Summary",
     settings: "Settings",
   },
+  navShort: {
+    assistant: "Tactics",
+    roles: "Roles",
+    summary: "Summary",
+    settings: "Settings",
+  },
   assistant: {
     title: "TACTICAL ASSISTANT",
-    gameSelect: "Game Edition",
+    styleTitle: "Preferred Football Style",
+    styleHint:
+      "Pick your football identity first. Match-day context nudges your style instead of overwriting it.",
     formationTitle: "Formation",
     fitScore: "Key Player Fit",
-    noKeyPlayersFit: "Add 3–4 key players to calculate formation fit.",
+    noFitYet: "No fit",
+    noKeyPlayersFit:
+      "Add key players (3-4 recommended) to calculate formation fit.",
     topMatchesLabel: "Top matches",
     keptPick: "Your pick fits your key players well.",
     betterFitSuggested: "Better fit available for your key players:",
     switchFormation: "Switch to",
-    keyPlayersTitle: "Key Players (3–4+ Best)",
+    keyPlayersTitle: "Key Players (3-4+ Best)",
     keyPlayersHint:
-      "Store your best 3–4 players so roles & instructions adapt around them.",
+      "Store your best players by position and traits. Attack and defence traits stay scoped to their lines.",
     addKeyPlayer: "Add Key Player",
     editKeyPlayer: "Edit Key Player",
+    removeKeyPlayer: "Remove player",
     positionLabel: "Position",
     preferredRoleLabel: "Preferred Role",
     autoRole: "Auto (Recommended)",
@@ -167,19 +224,32 @@ const en: TranslationDictionary = {
     savePlayer: "Save Player",
     cancel: "Cancel",
     scoutWeatherTitle: "Match-Day Scout & Weather",
-    useMatchContext: "Apply to Recommendation",
+    useMatchContext: "Apply Nudge",
     matchContextOff:
-      "Optional — toggle on to adjust recommendations for opponent tactic & weather.",
+      "Optional. Toggle on to nudge your preferred style for opponent tactic and weather.",
     matchStateLabel: "Match State",
     opponentStyle: "Opponent Tactic",
     opponentStrength: "Opponent Strength",
     weatherLabel: "Weather Condition",
-    pitchTitle: "Recommended Roles on Pitch",
+    pitchTitle: "Pitch Roles",
+    dutyBalanceLabel: "XI Balance",
+    synergyCountLabel: "Synergy links",
+    rolePickerLabel: "Assigned slot role",
+    recommendedTag: "Recommended",
+    fallbackTag: "Safe fallback",
+    synergyTag: "Synergy",
+    customTag: "Custom",
     fallbackRoleLabel: "If player doesn't fit, use:",
-    useFallbackBtn: "Use fallback role",
-    resetRoleBtn: "Reset to recommended",
+    resetRoleBtn: "Reset to auto",
+    closeInspector: "Close slot inspector",
+    closeEditor: "Close instruction editor",
     warningsTitle: "Tactical Warnings",
     instructionsTitle: "FMM Team Instructions",
+    instructionsHint:
+      "Tap any instruction to change it and check clash warnings.",
+    resetOverrides: "Reset overrides",
+    overriddenTag: "Custom",
+    finalThirdHint: "Select 1 to 3 options",
     shapeGroup: "Shape",
     defenceGroup: "Defence",
     attackGroup: "Attack",
@@ -189,6 +259,38 @@ const en: TranslationDictionary = {
     emptyDesc:
       "Create a tactical setup or load the demo FMM 2027 setup to begin.",
     loadDemo: "Load Demo Setup",
+  },
+  tacticalStyles: {
+    auto: {
+      name: "Auto (Balanced)",
+      dna: "Adapts from formation & key players",
+    },
+    "high-press": {
+      name: "Aggressive Press",
+      dna: "High line · All Over · Fast",
+    },
+    possession: {
+      name: "Control Possession",
+      dna: "High line · Short · Slow",
+    },
+    "waiting-counter": {
+      name: "Waiting Counter",
+      dna: "Balanced · Own Half · Direct",
+    },
+    "full-defensive": {
+      name: "Full Defensive",
+      dna: "Deep · Own Area · Cautious",
+    },
+    "direct-physical": {
+      name: "Direct Route-One",
+      dna: "Wide · Long · Early Crosses",
+    },
+  },
+  roleStyles: {
+    defensive: "Def",
+    support: "Sup",
+    attacking: "Att",
+    playmaker: "PM",
   },
   instructions: {
     mentality: "Team Mentality",
@@ -279,60 +381,83 @@ const en: TranslationDictionary = {
     protecting: "Protecting Lead (70'+)",
   },
   reasons: {
+    styleHighPress:
+      "Aggressive Press baseline: High line, All Over closing down, Committed tackling, and Fast tempo hunt turnovers high up the pitch.",
+    stylePossession:
+      "Control Possession baseline: Short passing, Slow tempo, and Expressive freedom dominate the ball and pull opponents out of shape.",
+    styleWaitingCounter:
+      "Waiting Counter baseline: Balanced mid-block absorbs play in your own half before releasing Direct, Fast transitions.",
+    styleFullDefensive:
+      "Full Defensive baseline: Deep, Narrow block with Own Area pressing and Cautious tackling protects the box first.",
+    styleDirectPhysical:
+      "Direct Route-One baseline: Wide shape, Long passing, Committed duels, and Early Crosses bypass midfield congestion.",
     keepFormation:
       "Your chosen formation fits your key players naturally without forcing awkward roles.",
     altFormation:
       "One or more key players are out of position; consider switching to the better-fitting formation.",
     deepLineCounter:
-      "Against a Deep Line: widened shape, slower tempo, and Work Into Box + Overlap unlock crowded defences.",
+      "Against a Deep Line: wider shape or Look For Overlap stretches crowded defences.",
     highPressCounter:
-      "Against a High Press: Direct passing, Fast tempo, and Long GK distribution bypass their press.",
+      "Against a High Press: faster, more direct passes bypass their front press.",
     counterAttackGuard:
-      "Against Counter-Attack: Deep defensive line and Offside Trap OFF prevent balls in behind.",
+      "Against Counter-Attack: safer defensive line with Offside Trap OFF limits balls in behind.",
     wingPlayGuard:
-      "Against Wing Play: Narrower shape and Central passing focus deny flank space.",
+      "Against Wing Play: narrower shape or Central focus protects wide channels.",
     centralPossessionCounter:
-      "Against Central Possession: Wide shape, All Over press, and Both Flanks focus stretch their midfield.",
+      "Against Central Possession: wider shape or heavier pressing disrupts central passing lanes.",
     longBallGuard:
-      "Against Long Ball: Deep line and Own Area closing down protect second balls behind your defence.",
+      "Against Long Ball: controlled defensive line protects second balls behind your back line.",
     strongerOpponent:
-      "Stronger opponent: Counter mentality with compact Deep block absorbs pressure before breaking fast.",
+      "Stronger opponent: tighter mentality or deeper block absorbs pressure before countering.",
     weakerOpponent:
-      "Weaker opponent: Attacking mentality, High line, and All Over press pin them in their half.",
+      "Weaker opponent: more assertive mentality or higher line pins them back.",
     wetWeather:
-      "Wet pitch: Direct passing and Cautious tackling reduce slip mistakes and wet-ball turnovers; Shoot On Sight tests the keeper.",
+      "Wet pitch: less short passing or cautious tackling cuts slip turnovers.",
     windyWeather:
-      "Windy conditions: Short passing and Short GK distribution keep the ball on the grass.",
+      "Windy conditions: Short GK distribution keeps the ball down out of the air.",
     muddyWeather:
-      "Heavy/muddy pitch: Disciplined creativity, Direct passes, and Early Crosses avoid getting stuck in midfield mud.",
+      "Heavy/muddy pitch: Direct or Long passing avoids getting stuck in midfield mud.",
     chasingGoal:
-      "Chasing goal: Overload mentality, Fast tempo, High line, and All Over press maximize late attacking volume.",
+      "Chasing goal: higher mentality commits more players forward late on.",
     protectingLead:
-      "Protecting lead: Deep block, Own Area press, Offside Trap OFF, and Time Wasting ON close out the game safely.",
+      "Protecting lead: Time Wasting ON helps close out the final minutes.",
     creativeCore:
-      "Creative key players unlock Expressive freedom and Short passing combinations.",
+      "Creative midfield/attack players support Expressive freedom and Short passing.",
     fastFrontline:
-      "High-pace key players support Fast tempo and vertical breaks.",
+      "Fast midfield/attack players support Fast tempo and vertical breaks.",
     aerialThreat:
-      "Aerial target player enables Long GK distribution as a reliable outlet.",
+      "Aerial attacking player supports Long GK distribution as a reliable outlet.",
   },
   warnings: {
     ifIwbClash:
-      "Inside Forward and Inverted Wing-Back on the same flank both cut inside, crowding the half-space.",
+      "An inside-cutting wide attacker and Inverted Wing-Back on the same flank crowd the half-space.",
     exposedWingBacks:
-      "Two attacking Wing-Backs in a back 4 without an Anchor, DM, or Ball-Winning Midfielder leaves counter-attack gaps.",
+      "Two attacking Wing-Backs in a back 4 without an Anchor, DM, or Ball-Winning Midfielder leave counter-attack gaps.",
     targetForwardShortPass:
       "Target Forward is paired with Short passing; consider Mixed or Direct passing to use aerial strength.",
     highLineTraditionalGk:
       "High defensive line with a traditional Goalkeeper risks balls in behind; consider Sweeper Keeper.",
+    highLineCounterRisk:
+      "High defensive line faces counter/long-ball danger or lacks recovery pace beside a No-Nonsense CB.",
+    lowBlockAllOverPress:
+      "Deep block or Defensive mentality paired with All Over closing down breaks your compact shape and drains stamina.",
+    noMidfieldShield:
+      "Attacking or Overload mentality has no Anchor, DM, or Ball-Winning Midfielder shielding transitions.",
+    shortPassHeavyPitch:
+      "Short passing on a wet or muddy pitch increases turnover risk in build-up.",
+    overcrowdedPlaymakers:
+      "Three or more Playmaker roles compete for the ball in the same zones; swap one to a runner or holder.",
   },
   rolesPage: {
     title: "FMM ROLE GUIDE",
     subtitle:
       "When to pick each Football Manager Mobile role and when to avoid it.",
+    searchPlaceholder: "Search role or position (e.g. Anchor, MC)...",
+    searchLabel: "Search FMM roles",
     filterAll: "All",
     whenToUse: "When to use",
     avoidWhen: "Avoid when",
+    pairsWith: "Pairs well with",
   },
   roleGuides: {
     goalkeeper: {
@@ -434,7 +559,7 @@ const en: TranslationDictionary = {
     "advanced-playmaker": {
       name: "Advanced Playmaker (AP)",
       whenToUse:
-        "You have a Creative key player in MC/AMC/AML/AMR to unlock a Deep Line.",
+        "You have a Creative key player in MC/AMC/AML/AMR to break through a Deep Line.",
       avoidWhen:
         "Midfield lacks a Ball-Winner or Anchor to protect behind them.",
     },
@@ -498,17 +623,23 @@ const en: TranslationDictionary = {
   summaryPage: {
     title: "STRATEGY SUMMARY",
     copyButton: "Copy Match Plan",
-    copied: "Copied to clipboard!",
-    formationHeader: "Formation & Starting Roles",
+    copied: "Copied to clipboard",
+    copyError: "Clipboard blocked. Copy manually from browser settings.",
     rolesHeader: "11-Slot Role Sheet",
     instructionsHeader: "FMM 2027 Team Instructions",
-    contextHeader: "Match Context (Scout & Weather)",
+    styleLabel: "Style",
+    contextOffLabel: "Base style mode (Match-day nudge off)",
+    warningsHeader: "Active Warnings",
   },
   settings: {
     title: "SETTINGS & SAVED SETUPS",
     languageLabel: "Display Language",
     savedSetups: "Saved Tactical Setups",
     createSetup: "New Setup",
+    renameSetup: "Rename setup",
+    saveName: "Save name",
+    duplicateSetup: "Duplicate setup",
+    deleteSetup: "Delete setup",
     setupNamePlaceholder: "Setup name (e.g. Away vs Big Club)",
     exportJson: "Export Setup JSON",
     importJson: "Import Setup JSON",
@@ -517,6 +648,7 @@ const en: TranslationDictionary = {
     restoreDemo: "Restore Demo Setup",
     resetAll: "Reset All Local Data",
     resetConfirm: "Delete all saved tactical setups from this browser?",
+    dataTitle: "Backup & Data",
     aboutTitle: "About LINEUPLY",
     aboutDesc:
       "In-game tactical assistant for Football Manager Mobile 2027. Runs 100% offline in your browser.",
@@ -528,9 +660,12 @@ const id: TranslationDictionary = {
     brand: "LINEUPLY",
     tagline: "Asisten Taktik In-Game",
     demoBadge: "DEMO",
-    comingSoon: "Segera Hadir",
     fmm2027: "Football Manager Mobile 2027",
-    fm2027: "Football Manager 2027",
+    scopeNote: "FMM 2027 · 13 Formasi · 25 Peran",
+    switchSetup: "Setup aktif",
+    duplicateSetup: "Gandakan setup",
+    dismiss: "Tutup",
+    loading: "Memuat LINEUPLY...",
   },
   nav: {
     assistant: "Asisten",
@@ -538,22 +673,32 @@ const id: TranslationDictionary = {
     summary: "Ringkasan",
     settings: "Pengaturan",
   },
+  navShort: {
+    assistant: "Taktik",
+    roles: "Peran",
+    summary: "Ringkas",
+    settings: "Atur",
+  },
   assistant: {
     title: "ASISTEN TAKTIK",
-    gameSelect: "Edisi Game",
+    styleTitle: "Gaya Main Pilihan",
+    styleHint:
+      "Pilih identitas permainanmu dulu. Konteks lawan dan cuaca hanya menggeser ringan, tidak menimpa penuh.",
     formationTitle: "Formasi",
     fitScore: "Kecocokan Pemain Kunci",
+    noFitYet: "Belum ada",
     noKeyPlayersFit:
-      "Tambahkan 3–4 pemain kunci untuk menghitung kecocokan formasi.",
+      "Tambahkan pemain kunci (disarankan 3-4) untuk menghitung kecocokan formasi.",
     topMatchesLabel: "Cocok teratas",
     keptPick: "Formasi pilihanmu sudah cocok untuk pemain kuncimu.",
     betterFitSuggested: "Ada formasi lebih cocok untuk pemain kuncimu:",
     switchFormation: "Ganti ke",
-    keyPlayersTitle: "Pemain Kunci (3–4+ Terbaik)",
+    keyPlayersTitle: "Pemain Kunci (3-4+ Terbaik)",
     keyPlayersHint:
-      "Simpan 3–4 pemain terbaikmu agar peran & instruksi tim menyesuaikan mereka.",
+      "Simpan pemain terbaik berdasarkan posisi dan ciri. Ciri serangan dan pertahanan dihitung sesuai lininya.",
     addKeyPlayer: "Tambah Pemain Kunci",
     editKeyPlayer: "Edit Pemain Kunci",
+    removeKeyPlayer: "Hapus pemain",
     positionLabel: "Posisi",
     preferredRoleLabel: "Peran Favorit",
     autoRole: "Otomatis (Disarankan)",
@@ -561,19 +706,32 @@ const id: TranslationDictionary = {
     savePlayer: "Simpan Pemain",
     cancel: "Batal",
     scoutWeatherTitle: "Scout Lawan & Cuaca",
-    useMatchContext: "Terapkan ke Rekomendasi",
+    useMatchContext: "Terapkan Geseran",
     matchContextOff:
-      "Opsional — aktifkan untuk menyesuaikan taktik berdasarkan lawan & cuaca.",
+      "Opsional. Aktifkan untuk menyesuaikan ringan gaya pilihanmu terhadap lawan dan cuaca.",
     matchStateLabel: "Situasi Laga",
     opponentStyle: "Taktik Lawan",
     opponentStrength: "Kekuatan Lawan",
     weatherLabel: "Kondisi Cuaca",
-    pitchTitle: "Rekomendasi Peran di Lapangan",
+    pitchTitle: "Peran di Lapangan",
+    dutyBalanceLabel: "Keseimbangan XI",
+    synergyCountLabel: "Link sinergi",
+    rolePickerLabel: "Peran slot",
+    recommendedTag: "Rekomendasi",
+    fallbackTag: "Alternatif aman",
+    synergyTag: "Sinergi",
+    customTag: "Kustom",
     fallbackRoleLabel: "Alternatif jika pemain tidak cocok:",
-    useFallbackBtn: "Pakai peran alternatif",
-    resetRoleBtn: "Kembalikan rekomendasi",
+    resetRoleBtn: "Kembalikan otomatis",
+    closeInspector: "Tutup panel peran",
+    closeEditor: "Tutup editor instruksi",
     warningsTitle: "Peringatan Taktik",
     instructionsTitle: "Instruksi Tim FMM",
+    instructionsHint:
+      "Ketuk instruksi mana saja untuk mengubah manual dan mengecek benturan taktik langsung.",
+    resetOverrides: "Reset kustom",
+    overriddenTag: "Kustom",
+    finalThirdHint: "Pilih 1 sampai 3 opsi",
     shapeGroup: "Bentuk (Shape)",
     defenceGroup: "Bertahan (Defence)",
     attackGroup: "Menyerang (Attack)",
@@ -583,6 +741,38 @@ const id: TranslationDictionary = {
     emptyDesc:
       "Buat setup taktik baru atau muat setup demo FMM 2027 untuk mulai.",
     loadDemo: "Muat Setup Demo",
+  },
+  tacticalStyles: {
+    auto: {
+      name: "Otomatis (Seimbang)",
+      dna: "Menyesuaikan formasi & pemain kunci",
+    },
+    "high-press": {
+      name: "Pressing Agresif",
+      dna: "Garis tinggi · All Over · Cepat",
+    },
+    possession: {
+      name: "Kontrol Penguasaan",
+      dna: "Garis tinggi · Pendek · Lambat",
+    },
+    "waiting-counter": {
+      name: "Menunggu & Serangan Balik",
+      dna: "Seimbang · Own Half · Direct",
+    },
+    "full-defensive": {
+      name: "Bertahan Total",
+      dna: "Dalam · Own Area · Hati-hati",
+    },
+    "direct-physical": {
+      name: "Umpan Jauh Langsung",
+      dna: "Lebar · Long · Early Crosses",
+    },
+  },
+  roleStyles: {
+    defensive: "Def",
+    support: "Sup",
+    attacking: "Att",
+    playmaker: "PM",
   },
   instructions: {
     mentality: "Mentalitas Tim",
@@ -673,59 +863,82 @@ const id: TranslationDictionary = {
     protecting: "Jaga Keunggulan (70'+)",
   },
   reasons: {
+    styleHighPress:
+      "Dasar Pressing Agresif: garis High, pressing All Over, tekel Committed, dan tempo Fast untuk merebut bola di atas.",
+    stylePossession:
+      "Dasar Kontrol Penguasaan: umpan Short, tempo Slow, dan kebebasan Expressive menjaga penguasaan bola.",
+    styleWaitingCounter:
+      "Dasar Menunggu & Serangan Balik: blok tengah seimbang menahan di area sendiri lalu melepas serangan Direct dan Fast.",
+    styleFullDefensive:
+      "Dasar Bertahan Total: blok Deep dan Narrow dengan pressing Own Area dan tekel Cautious mengamankan kotak penalti.",
+    styleDirectPhysical:
+      "Dasar Umpan Jauh Langsung: bentuk Wide, umpan Long, tekel Committed, dan Early Crosses melewati kepadatan tengah.",
     keepFormation: "Formasi pilihanmu cocok alami dengan pemain kuncimu.",
     altFormation:
       "Ada pemain kunci di luar posisi alami; pertimbangkan pindah ke formasi yang lebih pas.",
     deepLineCounter:
-      "Lawan Deep Line: lebarkan bentuk, tempo lebih sabar, dan Work Into Box + Overlap untuk membongkar blok rapat.",
+      "Lawan Deep Line: bentuk lebar atau Look For Overlap meregangkan blok rapat.",
     highPressCounter:
-      "Lawan High Press: umpan Direct, tempo Fast, dan distribusi kiper Long untuk melewati pressing.",
+      "Lawan High Press: progresi lebih cepat dan langsung melewati pressing lawan.",
     counterAttackGuard:
-      "Lawan Counter-Attack: garis bertahan Deep dan Offside Trap OFF agar tidak kecolongan bola terobosan.",
+      "Lawan Counter-Attack: garis bertahan lebih aman dengan Offside Trap OFF membatasi bola terobosan.",
     wingPlayGuard:
-      "Lawan Wing Play: rapatkan Width ke Narrow dan fokus umpan Central.",
+      "Lawan Wing Play: bentuk lebih sempit atau fokus Central menutup ruang sayap.",
     centralPossessionCounter:
-      "Lawan Central Possession: lebarkan sayap, pressing All Over, dan fokus Both Flanks.",
+      "Lawan Central Possession: lebarkan bentuk atau naikkan pressing untuk memutus jalur tengah.",
     longBallGuard:
-      "Lawan Long Ball: garis Deep dan Own Area closing down menjaga bola kedua di belakang.",
+      "Lawan Long Ball: garis bertahan terkendali menjaga bola kedua di belakang.",
     strongerOpponent:
-      "Lawan lebih kuat: mentalitas Counter dan blok Deep untuk menyerap tekanan.",
+      "Lawan lebih kuat: mentalitas lebih hati-hati atau blok lebih dalam menyerap tekanan.",
     weakerOpponent:
-      "Lawan lebih lemah: mentalitas Attacking, garis High, dan pressing All Over.",
+      "Lawan lebih lemah: mentalitas lebih agresif atau garis lebih tinggi menekan lawan.",
     wetWeather:
-      "Lapangan basah: umpan Direct dan tekel Cautious mengurangi blunder; Shoot On Sight menguji kiper.",
+      "Lapangan basah: kurangi umpan pendek atau tekel hati-hati untuk mencegah blunder.",
     windyWeather:
-      "Berangin: umpan Short dan distribusi kiper Short agar bola tetap di tanah.",
+      "Berangin: distribusi kiper Short menjaga bola tetap rendah di tanah.",
     muddyWeather:
-      "Lapangan berlumpur: kreativitas Disciplined, umpan Direct, dan Early Crosses menghindari bola tersangkut.",
+      "Lapangan berlumpur: umpan Direct atau Long menghindari bola tersangkut di tengah.",
     chasingGoal:
-      "Mengejar gol: mentalitas Overload, tempo Fast, garis High, dan pressing All Over untuk menambah serangan.",
+      "Mengejar gol: mentalitas lebih tinggi mendorong lebih banyak pemain ke depan di menit akhir.",
     protectingLead:
-      "Jaga keunggulan: blok Deep, pressing Own Area, Offside Trap OFF, dan Buang Waktu ON untuk mengamankan skor.",
+      "Jaga keunggulan: Buang Waktu ON membantu menutup sisa waktu pertandingan.",
     creativeCore:
-      "Pemain kunci kreatif mendukung kebebasan Expressive dan umpan Short.",
+      "Pemain kunci kreatif di tengah/depan mendukung kebebasan Expressive dan umpan Short.",
     fastFrontline:
-      "Pemain kunci cepat mendukung tempo Fast dan serangan vertikal.",
+      "Pemain kunci cepat di tengah/depan mendukung tempo Fast dan serangan vertikal.",
     aerialThreat:
-      "Pemain unggul udara memungkinkan distribusi kiper Long sebagai target pantulan.",
+      "Pemain unggul udara di lini depan memungkinkan distribusi kiper Long sebagai target pantulan.",
   },
   warnings: {
     ifIwbClash:
-      "Inside Forward dan Inverted Wing-Back di sisi yang sama sama-sama menusuk ke tengah dan menumpuk ruang.",
+      "Penyerang sayap yang menusuk ke dalam dan Inverted Wing-Back di sisi sama menumpuk di half-space.",
     exposedWingBacks:
       "Dua Wing-Back menyerang di formasi 4 bek tanpa Anchor, DM, atau BWM rawan terkena serangan balik.",
     targetForwardShortPass:
       "Target Forward dipasangkan dengan umpan Short; pertimbangkan Mixed atau Direct untuk memaksimalkan duel udara.",
     highLineTraditionalGk:
       "Garis pertahanan High dengan kiper tradisional rawan bola terobosan; pertimbangkan Sweeper Keeper.",
+    highLineCounterRisk:
+      "Garis pertahanan High rawan serangan balik/umpan jauh atau kurang kecepatan pelapis di sebelah No-Nonsense CB.",
+    lowBlockAllOverPress:
+      "Blok Deep atau mentalitas Defensive dengan pressing All Over merusak kekompakan dan menguras stamina.",
+    noMidfieldShield:
+      "Mentalitas Attacking atau Overload tanpa Anchor, DM, atau BWM menyisakan celah transisi.",
+    shortPassHeavyPitch:
+      "Umpan Short di lapangan basah atau berlumpur meningkatkan risiko kehilangan bola di build-up.",
+    overcrowdedPlaymakers:
+      "Tiga atau lebih peran Playmaker berebut bola di area yang sama; ganti salah satu ke pelari atau penahan.",
   },
   rolesPage: {
     title: "PANDUAN PERAN FMM",
     subtitle:
       "Kapan memakai setiap peran di Football Manager Mobile dan kapan menghindarinya.",
+    searchPlaceholder: "Cari peran atau posisi (mis. Anchor, MC)...",
+    searchLabel: "Cari peran FMM",
     filterAll: "Semua",
     whenToUse: "Kapan dipakai",
     avoidWhen: "Hindari saat",
+    pairsWith: "Cocok dipasangkan dengan",
   },
   roleGuides: {
     goalkeeper: {
@@ -880,17 +1093,23 @@ const id: TranslationDictionary = {
   summaryPage: {
     title: "RINGKASAN STRATEGI",
     copyButton: "Salin Rencana Laga",
-    copied: "Tersalin ke clipboard!",
-    formationHeader: "Formasi & Peran Inti",
+    copied: "Tersalin ke clipboard",
+    copyError: "Clipboard diblokir. Salin manual dari pengaturan browser.",
     rolesHeader: "Daftar 11 Peran Pemain",
     instructionsHeader: "Instruksi Tim FMM 2027",
-    contextHeader: "Konteks Laga (Scout & Cuaca)",
+    styleLabel: "Gaya Main",
+    contextOffLabel: "Mode gaya dasar (Geseran laga nonaktif)",
+    warningsHeader: "Peringatan Aktif",
   },
   settings: {
     title: "PENGATURAN & SETUP",
     languageLabel: "Bahasa Tampilan",
     savedSetups: "Setup Taktik Tersimpan",
     createSetup: "Setup Baru",
+    renameSetup: "Ubah nama setup",
+    saveName: "Simpan nama",
+    duplicateSetup: "Gandakan setup",
+    deleteSetup: "Hapus setup",
     setupNamePlaceholder: "Nama setup (mis. Tandang vs Tim Besar)",
     exportJson: "Ekspor Setup JSON",
     importJson: "Impor Setup JSON",
@@ -899,6 +1118,7 @@ const id: TranslationDictionary = {
     restoreDemo: "Pulihkan Setup Demo",
     resetAll: "Reset Semua Data Lokal",
     resetConfirm: "Hapus seluruh setup taktik dari browser ini?",
+    dataTitle: "Cadangan & Data",
     aboutTitle: "Tentang LINEUPLY",
     aboutDesc:
       "Asisten taktik in-game untuk Football Manager Mobile 2027. Berjalan 100% offline di browser.",
